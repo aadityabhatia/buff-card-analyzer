@@ -1,7 +1,7 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  base: "/buff-card-analyzer/",
+  base: "/",
   fmt: {
     semi: true,
     singleQuote: false,
