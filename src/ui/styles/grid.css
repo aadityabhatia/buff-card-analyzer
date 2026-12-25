@@ -1,0 +1,107 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  font-weight: 700;
+}
+.unselected-cue {
+  color: var(--muted);
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: 6.2rem repeat(var(--week-count), minmax(4.5rem, 1fr));
+  min-width: max-content;
+}
+.calendar-header,
+.calendar-day,
+.calendar-cell {
+  min-height: 3.2rem;
+  padding: 0.35rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.calendar-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  background: var(--surface);
+  text-align: center;
+  font-weight: 800;
+}
+.calendar-header small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.calendar-day {
+  display: flex;
+  align-items: center;
+  width: 6.2rem;
+  background: var(--soft);
+  font-weight: 700;
+}
+.calendar-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0.25rem;
+  min-height: 3.2rem;
+  background: var(--surface);
+}
+.calendar-point {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.calendar-point.is-selected {
+  background: var(--selected-bg);
+  border-color: var(--accent);
+}
+.calendar-point.is-unselected {
+  background: var(--unselected-bg);
+  border-style: none;
+}
+.selection-check {
+  margin-left: 0.2rem;
+  font-weight: 900;
+}
+.calendar-point.day-1 {
+  border-radius: 999px;
+  --day-color: var(--day-1-color);
+  color: var(--day-1-border);
+  border-color: var(--day-1-border);
+}
+.calendar-point.day-2 {
+  --day-color: var(--day-2-color);
+  color: var(--day-2-border);
+  border-color: var(--day-2-border);
+}
+.calendar-mark {
+  margin-right: 0.2rem;
+  color: var(--day-color);
+}
+.calendar-point:hover,
+.calendar-point:focus-visible {
+  background: var(--hover-bg);
+}
+details {
+  margin-top: 1rem;
+}
+summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
