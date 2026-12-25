@@ -1,48 +1,53 @@
-# Buff Card Scheduler (Web App)
+# Buff Card Scheduler
 
-A browser-based replacement for the `buff.py` marimo notebook. A course director or instructor uploads a Buff Card calendar (`.ics`), reviews the standard cleanup recommendations, selects the days the class will meet, validates the result, and exports the final schedule for entry into AMS.
+A browser-based tool for course directors and instructors who need to decide the class meeting days for a course and produce the final schedule for entry into AMS. Upload a Buff Card calendar export, review the cleanup recommendations, select the dates the class will meet, validate the result, and export a clean schedule. Everything happens in the browser; nothing is uploaded or stored remotely.
 
-Status: design complete; implementation in progress (core + UI; Playwright E2E passing on Chromium; WebKit/Safari gap documented).
+## Who it's for
 
-## Repository contents
+Course directors and instructors who maintain a Buff Card calendar and need to turn it into a final meeting-day schedule for a course.
 
-- `buff.py` - reference marimo notebook that defines the current behavior.
-- `2027-2_Buff_Card.ics` - reference Buff Card calendar used as the test fixture. It contains 40 day-1 meetings, 40 day-2 meetings, and non-class events.
-- `artifacts/proposal.md` - problem statement, scope, users, workflow, decisions, and risks.
-- `artifacts/specs.md` - the requirements baseline for implementation.
-- `artifacts/design.md` - architecture, locked decisions, acceptance traceability, and implementation guidance for the web app.
+## What it does
 
-## User flow
+The flow is:
 
-1. Upload a Buff Card `.ics` file. Processing happens entirely in the browser; the file is never sent to a server.
-2. The app extracts class meetings (summaries starting with `1-` or `2-`) and expects 40 day-1 and 40 day-2 meetings. Deviations show a warning but do not block processing.
-3. Review and change the cleanup recommendations in the CLEANUP panel: remove `DEAN Prime` sessions, drop Friday classes in weeks with more than four classes, and remove the final meeting. Plain `DEAN` summaries are not removed by the `DEAN Prime` rule. Recommendations decide what is selected by default; they never remove or hide meetings from AT A GLANCE.
-4. The instructor selects meeting dates on the AT A GLANCE week calendar, sees day-type counts, and reviews the 30-row day-1/day-2 schedule. All class meetings are always visible; cleanup-filtered dates are shown unselected by default and can be re-selected manually.
-5. Validate the projected pairs in the 30-row day-1/day-2 schedule. Deviations warn but still export `n` rows, where `n` is the greater of the two selected counts.
-6. Export the final schedule as a markdown table or CSV with three columns (`Meeting`, `Day 1`, `Day 2`), defaulting to ISO dates (`YYYY-MM-DD`). Download the file or copy the identical content to the clipboard in either format. The same content can be downloaded or copied to the clipboard (markdown or CSV).
+1. Upload a Buff Card `.ics` file.
+2. Review the cleanup recommendations — remove `DEAN Prime` sessions, drop Friday classes in weeks with more than four classes, and remove the final meeting. These are recommendations only: they set the default selection and never hide or remove meetings.
+3. Select the meeting dates on the weekly calendar (AT A GLANCE), or via the meeting list, to build the schedule.
+4. Validate the result against the 30-day-1 / 30-day-2 target.
+5. Export the final schedule as a markdown table or a CSV file, ready for AMS entry.
 
-## Key decisions
+## How to use it
 
-- Static web application; no server-side processing and no remote upload.
-- Pairing is positional and defined by the instructor's selection, not by date order or proximity. The instructor decides when either day meets, so the app must not assume the paired dates are close or ordered.
-- Cleanup rules are recommendations that determine the default selection only: meetings removed by an enabled rule are shown but start unselected, and the instructor can select them manually. Filters never hide or remove rows from AT A GLANCE.
-- AT A GLANCE (the week calendar) is the main focal point and the selection surface: every class meeting is visible and individually selectable.
-- The 40/40 meeting count is an expectation, not a hard validation block.
-- Exports are limited to markdown and CSV with three columns and no metadata; downloads and clipboard copies share the same deterministic content.
-- The parser stays simple and is tuned to the Outlook-derived export; unit tests catch format drift.
+1. Open the app and choose an `.ics` file with the Choose .ics file button, or drag the file onto the upload panel. Only the first selected file is processed.
+2. Wait for processing to finish. The upload panel shows the class-meeting count, first day, and last day. If the counts differ from the expected 40 day-1 and 40 day-2 meetings, a warning appears in the FILTERS panel — this never blocks processing.
+3. Review the cleanup recommendations in the FILTERS panel. Each rule can be toggled. Meetings removed by an enabled rule stay visible but start unselected; you can select them manually if you want. Plain `DEAN` summaries are not removed by the `DEAN Prime` rule.
+4. Select the dates the class will meet on the WEEKLY CALENDAR (AT A GLANCE): every class meeting is shown as an individually selectable icon. The MEETING LIST table shows the same selection with checkboxes. Day-1 points and Day-2 points are visually distinct, and the panel shows day-type counts.
+5. Check the VALIDATION panel. It reports four checks: Day 1 count is 30, Day 2 count is 30, no ISO week has more than 4 selected classes, and no selected meeting contains `DEAN Prime`. Deviations warn but never block the export.
+6. Pick a date format (ISO, long English, or short) and choose an export action: Download Markdown, Download CSV, Copy Markdown, or Copy CSV.
 
-## Implementation notes
+## What you get
 
-- `artifacts/design.md` is the architecture and locked-decision baseline; `artifacts/specs.md` is the requirements baseline; `artifacts/proposal.md` provides context.
-- The stack is chosen: vanilla TypeScript + plain custom elements, Vite build, no framework or chart library (see design doc §5).
-- Fixture golden baseline: 80 class meetings default to a 68-meeting selection (3 `DEAN Prime` removals from the default, 8 Friday drops, 1 final meeting `2-40`); the selection is 34 day-1 + 34 day-2 and exports 34 rows; the 30-row schedule trims rows 31-34.
-- Export area provides Download Markdown/CSV and Copy Markdown/CSV actions with identical content.
-- Sharing: the app encodes the full class-meeting dataframe plus the current selection into the URL `#share=` fragment (deflate-raw + base64url when supported, raw fallback otherwise). Opening a shared link restores everything without uploading a file; every state change keeps the link current. Building the compressed full payload costs about 1.2 kB, under the ~2,000-character practical share limit. The hash stays in the browser only — it is never sent to a server, but anyone who opens the link can see the schedule, so share links like any personal data.
-- Pairing is positional in candidate order filtered to the selection; never re-sort selected rows by date. The 40/40 count is a warning, never a block.
-- Packaging as an npm web component was considered and set aside; the app ships as a static web page.
-- Accessibility target is WCAG 2.1 AA. Exact visual fidelity to the notebook is not required; the calendar and table views must carry the same information.
+- A markdown table or a CSV file with exactly three columns: `Meeting`, `Day 1`, and `Day 2`. No extra metadata columns.
+- One row per meeting, numbered from 1. Rows are padded with blank cells when one side has fewer meetings, and the row count is the larger of the two selected counts. Pairing follows your selection order exactly — the app does not re-sort or re-pair dates by proximity.
+- Date formats: ISO (`YYYY-MM-DD`, the default), long English (weekday, month, day, year), or short (three-letter weekday, two-digit day, three-letter uppercase month, e.g. `Wed 06JAN`). The same choice applies to both formats.
+- Deterministic content: the same selection and date format produce the same file every time.
+- Copy actions place the exact same content as the downloads on the clipboard, so you can paste straight into AMS or a document.
+- Files are named from the source file, e.g. `<source-base>_schedule.md` and `<source-base>_schedule.csv`.
 
-## Open items
+## Privacy and sharing
 
-- Verify the AMS import format against an authorized real sample before finalizing export headers and file names.
-- Confirm selection-order semantics with users during implementation (default locked: candidate-order pairing).
+The `.ics` file is read in the browser only and is never uploaded or persisted remotely. The URL-hash share link also lives in the browser only — but anyone who opens the link can see the schedule, so share links like personal data.
+
+Sharing is automatic: the link in the address bar always reflects the current state (the class-meeting data, your selection, the rule toggles, and the date format). Opening a shared link restores the calendar without uploading a file. There is no copy-link button — copy the URL from the address bar.
+
+## Limitations and known gaps
+
+- AMS import format is unverified against an authorized real sample. Headers and file names are reasonable assumptions; verify the export against an authorized AMS sample before finalizing.
+- Browser support: Chromium is verified. Safari/WebKit is not verified in this environment.
+- The parser is tuned to the Outlook-derived Buff Card export and is not a general-purpose `.ics` library. Other `.ics` formats may not parse correctly.
+- The 40/40 day-1/day-2 meeting count is an expectation, not a hard block. Other counts still export, with a warning.
+- The 30-row target is a guideline: exports still work with fewer or more meetings, with the day-1/day-2 columns blank-padded or trimmed accordingly.
+
+## For developers
+
+Technical detail lives in `artifacts/specs.md` (requirements), `artifacts/design.md` (architecture and locked decisions), and `AGENTS.md` (repo conventions).

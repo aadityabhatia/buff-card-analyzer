@@ -44,7 +44,7 @@ flowchart LR
     D --> I[Day-1 / Day-2 counts]
     D --> J[30-row day-1 and day-2 schedule]
     E --> K[Instructor selects meeting dates]
-    K --> L[Validate the selected set]
+    K --> L[Validate the selected set (30/30 + week and DEAN Prime checks)]
     L --> M[Export markdown and CSV]
 ```
 
@@ -53,7 +53,7 @@ flowchart LR
 - An instructor with a Buff Card `.ics` file can produce the same validated, filtered candidate list as the notebook.
 - The instructor can see the effect of each cleanup rule and override any recommendation.
 - The instructor can select the dates the class will meet and see a validated final set.
-- The final schedule can be exported as a markdown table or CSV suitable for AMS entry, defaulting to ISO dates.
+- The final schedule can be exported as a markdown table or CSV suitable for AMS entry, defaulting to ISO dates, with long English and short date formats available for both.
 - No Python runtime or local installation is required; all processing happens in the browser.
 
 ## 6. High-level design intent
@@ -67,14 +67,16 @@ flowchart LR
 
 - Audience: course director or instructor choosing class meeting days. There are 40 assigned days of each type (day 1 vs day 2), and classes meet 30 times out of 40 during the semester.
 - Users select the dates and validate the final output; the selection (not the raw file) drives the exports.
-- Exports are expected, for easy entry into AMS: a three-column markdown table (`Meeting`, `Day 1`, `Day 2`) and a CSV file, both defaulting to ISO `YYYY-MM-DD` dates and named from the source file. Header labels and file names are reasonable assumptions and can be adjusted after review.
+- Exports are expected, for easy entry into AMS: a three-column markdown table (`Meeting`, `Day 1`, `Day 2`) and a CSV file, both defaulting to ISO `YYYY-MM-DD` dates and named from the source file. Long English and short `Mon 04JAN` dates are also selectable and apply to either format. Header labels and file names are reasonable assumptions and can be adjusted after review.
 - Drop rules are recommendations; instructors can override them. The Friday rule is confirmed: drop Friday classes in weeks with more than four classes.
 - "Remove the last day of classes" removes exactly one meeting, the very last one. No assumptions about which weekday it falls on.
 - The 40/40 expectation is not a hard block: the file should have 40 of each but might have 39. Expect 40 and warn, but do not prevent processing.
+- Validation never blocks export: the VALIDATION panel reports ✅/❌ checks for the 30/30 target (Day 1 count is 30, Day 2 count is 30) and for two rule-based checks (no ISO week has more than 4 selected classes, no selected DEAN Prime meeting). A 30/30 deviation also shows a warning, and export always uses the greater of the two selected counts.
+- Dependencies are pinned by exact version with a committed lockfile. Vite+ 1.12.0 (the unified toolchain: Vite 8 + Rolldown for builds, Vitest 5 for tests, Oxlint for linting, Oxfmt for formatting, tsrs for type-checking); civil-date parsing, ISO week math, and date output are hand-rolled, so no date-formatting library dependency is needed.
 - The `.ics` parser should stay simple; the file is typically exported from Outlook and the format is not expected to change much. Unit tests should catch parsing errors.
 - Positional day-1/day-2 pairing is intended. The instructor decides when either day meets, so the app must not assume any proximity or ordering between a paired day-1 and day-2 date; pairing is not inferred from date order or adjacency.
 - No specific branding expectations.
-- An example file, `2027-2_Buff_Card.ics`, is present in the project directory for reference (see risks).
+- An example file, `fixtures/example-buff-card.ics`, is present in the project directory and is used directly by the parser and export tests.
 
 ## 8. Exploratory: web component published to npm
 
@@ -98,12 +100,11 @@ This can be decided later without changing the core application requirements in 
 - The exact meaning of "30 times out of 40" needs confirmation: 30 paired day-1/day-2 rows, or 30 total meetings.
 - The simplified parser may fail on exports that differ from the reference example; unit tests are the primary guard.
 - Export formats must match what AMS accepts; agreed column layouts and a sample expected file are needed.
-- The example `2027-2_Buff_Card.ics` exists in the project directory but could not be read in this environment (permission denied), so parser and fixture work must re-confirm its exact content.
 - Web component publishing adds API stability, versioning, and maintenance obligations.
 
 ## 10. Next steps
 
 1. Confirm the open questions in `artifacts/specs.md`.
-2. Scaffolding: create the TypeScript project and make the example `.ics` file readable; add it as a test fixture with expected counts.
+2. Scaffolding: create the TypeScript project and import the example `.ics` at `fixtures/example-buff-card.ics` as a test fixture with expected counts.
 3. Implement parsing, validation (warning only), and filtering with override support first, then selection, views, and exports.
 4. Acceptance: compare app output against the notebook on the fixture files and verify exported markdown and CSV content.
