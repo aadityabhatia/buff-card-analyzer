@@ -168,7 +168,7 @@ class AppShell extends HTMLElement {
     const clipboardAvailable =
       typeof navigator !== "undefined" && !!navigator.clipboard?.writeText;
     const template = `<main class="app-layout">
-      <header class="hero"><div class="hero-inner"><p class="eyebrow">BUFF CARD ANALYZER</p><h1>Build your class schedule</h1><p>Review class meeting days, choose your drops, and export a ready-to-use schedule.</p></div></header>
+      <header class="hero"><div class="hero-inner"><h1>Buff Card Analyzer</h1><p>Choose your drops, share the link, and export to Markdown or CSV.</p></div></header>
       <div class="content-stack">
         <div class="top-row">
           ${fileUpload(state.sourceName, statusBarContents(state))}
@@ -188,7 +188,7 @@ class AppShell extends HTMLElement {
         }
         ${hasFile && state.copyFeedback ? `<p class="copy-feedback${state.copyFeedbackError ? " is-error" : ""}" role="status" aria-live="polite">${escapeHtml(state.copyFeedback)}</p>` : ""}
       </div>
-      <footer>Privacy Statement: All processing takes place locally within your browser. There is no data transmission or server-side processing or tracking or advertisements in any form. Enjoy!</footer>
+      <footer>Privacy Statement: All processing takes place locally within your browser. There is no data transmission or server-side processing or tracking or advertisements in any form. Enjoy! <a class="github-link" href="https://github.com/aadityabhatia/buff-card-analyzer" target="_blank" rel="noopener noreferrer">Source on GitHub</a></footer>
     </main>`;
     renderInto(this, template, {
       onChange: (event) => {

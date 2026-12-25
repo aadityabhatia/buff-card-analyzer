@@ -39,7 +39,7 @@ async function upload(
   ) as HTMLInputElement;
   fireEvent.change(input, { target: { files: [file] } });
   await waitFor(() =>
-    expect(shell.querySelector(".file-name")?.textContent).toContain(
+    expect(shell.querySelector(".upload-panel")?.textContent).toContain(
       `Loaded: ${name}`,
     ),
   );
@@ -83,6 +83,18 @@ afterEach(() => {
 });
 
 describe("UI workflow", () => {
+  it("renders the updated hero heading and supporting text", () => {
+    const shell = root();
+
+    expect(shell.querySelector(".hero h1")?.textContent).toBe(
+      "Buff Card Analyzer",
+    );
+    expect(shell.querySelector(".hero-inner > p")?.textContent).toBe(
+      "Choose your drops, share the link, and export to Markdown or CSV.",
+    );
+    expect(shell.querySelector(".hero .eyebrow")).toBeNull();
+  });
+
   it("shows only the upload surface before a file is selected", () => {
     const shell = root();
     expect(getByRole(shell, "status").textContent).toContain(
@@ -97,6 +109,44 @@ describe("UI workflow", () => {
     expect(shell.querySelector(".top-row")?.children).toHaveLength(1);
     expect(shell.querySelector("footer")?.textContent).toContain(
       "Privacy Statement: All processing takes place locally within your browser. There is no data transmission or server-side processing or tracking or advertisements in any form. Enjoy!",
+    );
+    const githubLink = shell.querySelector<HTMLAnchorElement>(
+      "footer .github-link",
+    );
+    expect(githubLink?.getAttribute("href")).toBe(
+      "https://github.com/aadityabhatia/buff-card-analyzer",
+    );
+    expect(githubLink?.textContent).toBe("Source on GitHub");
+  });
+
+  it("replaces the upload note with the loaded filename after upload", async () => {
+    const shell = root();
+    const uploadPanelText = () =>
+      shell.querySelector(".upload-panel")?.textContent ?? "";
+
+    expect(uploadPanelText()).toContain(
+      "Upload the buff card from AMS here. All information processed locally.",
+    );
+    expect(uploadPanelText()).not.toContain("Loaded:");
+    expect(shell.querySelector(".file-name")?.textContent).toBe(
+      "No file selected",
+    );
+
+    await upload(shell, fixture, "loaded&card.ics");
+
+    expect(uploadPanelText()).toContain("Loaded: loaded&card.ics");
+    expect(uploadPanelText()).not.toContain(
+      "Upload the buff card from AMS here",
+    );
+    expect(shell.querySelector(".file-name")).toBeNull();
+  });
+
+  it("shows the URL-sharing hint in the export panel after upload", async () => {
+    const shell = root();
+    await upload(shell);
+
+    expect(shell.querySelector(".export-panel .share-hint")?.textContent).toBe(
+      "Share: your schedule lives in the URL — copy the link from the address bar and send it to anyone. Anyone with the link sees the same schedule.",
     );
   });
 
@@ -118,6 +168,13 @@ describe("UI workflow", () => {
     expect(shell.querySelector("footer")?.textContent).toContain(
       privacyStatement,
     );
+    const githubLink = shell.querySelector<HTMLAnchorElement>(
+      "footer .github-link",
+    );
+    expect(githubLink?.getAttribute("href")).toBe(
+      "https://github.com/aadityabhatia/buff-card-analyzer",
+    );
+    expect(githubLink?.textContent).toBe("Source on GitHub");
     await upload(shell);
     expect(shell.querySelector("footer")?.textContent).toContain(
       privacyStatement,
@@ -604,7 +661,11 @@ describe("UI workflow", () => {
     );
     expect(shortRadio).not.toBeNull();
     fireEvent.click(shortRadio!);
-    expect(shortRadio!.checked).toBe(true);
+    expect(
+      shell.querySelector<HTMLInputElement>(
+        'input[data-action="date-format"][value="short"]',
+      )?.checked,
+    ).toBe(true);
 
     originalCreateObjectUrl = Object.getOwnPropertyDescriptor(
       URL,
@@ -629,6 +690,41 @@ describe("UI workflow", () => {
     const [markdown, csv] = await Promise.all(blobs.map((blob) => blob.text()));
     expect(markdown).toContain("| 1 | Mon 17AUG | Tue 18AUG |");
     expect(csv).toContain("1,Mon 17AUG,Tue 18AUG\r\n");
+  });
+
+  it("formats projected-pairs dates using the selected export format", async () => {
+    const shell = root();
+    await upload(shell);
+    const shortRadio = shell.querySelector<HTMLInputElement>(
+      'input[data-action="date-format"][value="short"]',
+    );
+    expect(shortRadio).not.toBeNull();
+    fireEvent.change(shortRadio!, { target: { value: "short" } });
+
+    const state = new AppState();
+    state.loadFile(parseIcs(fixture, "2027-2_Buff_Card.ics"));
+    state.setDateFormat("short");
+    const firstPair = state.schedule()[0]!;
+    const firstDay1 = firstPair.day1!;
+    const firstDay2 = firstPair.day2!;
+    const schedule = shell.querySelector("#schedule")!;
+    const dateCells = [...schedule.querySelectorAll<HTMLElement>(".date-link")];
+    const expectedShortDates = [
+      formatDate(firstDay1.date, "short"),
+      formatDate(firstDay2.date, "short"),
+    ];
+
+    expect(
+      shell.querySelector<HTMLInputElement>(
+        'input[data-action="date-format"][value="short"]',
+      )?.checked,
+    ).toBe(true);
+    expect(dateCells[0]?.textContent).toBe(expectedShortDates[0]);
+    expect(dateCells[1]?.textContent).toBe(expectedShortDates[1]);
+    expect(dateCells[0]?.title).toContain(expectedShortDates[0]);
+    expect(dateCells[1]?.title).toContain(expectedShortDates[1]);
+    expect(dateCells[0]?.textContent).not.toBe(formatDate(firstDay1.date, "iso"));
+    expect(dateCells[1]?.textContent).not.toBe(formatDate(firstDay2.date, "iso"));
   });
 
   it("lets AT A GLANCE points toggle filtered meetings", async () => {

@@ -350,6 +350,11 @@ button:hover:not(:disabled) {
   flex-wrap: wrap;
   gap: 0.6rem;
 }
+.share-hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
 .secondary-button {
   background: var(--surface);
   color: var(--accent-strong);
@@ -388,6 +393,11 @@ footer {
   margin: 2rem auto;
   color: var(--muted);
   font-size: 0.9rem;
+}
+.github-link {
+  color: var(--accent-strong);
+  font-weight: 650;
+  text-decoration: underline;
 }
 :focus-visible {
   outline: 3px solid #a15b00;
