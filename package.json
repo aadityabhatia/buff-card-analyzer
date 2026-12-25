@@ -1,0 +1,23 @@
+{
+  "name": "buff-card-scheduler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "test": "vp test",
+    "test:e2e": "playwright test",
+    "check:budget": "vp build && node scripts/check-bundle.mjs",
+    "typecheck": "vp check --no-fmt --no-lint",
+    "lint": "vp lint",
+    "format": "vp fmt"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@testing-library/dom": "10.4.2",
+    "happy-dom": "21.0.4",
+    "vite-plus": "1.12.0"
+  }
+}
