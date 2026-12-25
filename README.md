@@ -25,6 +25,13 @@ The flow is:
 5. Check the VALIDATION panel. It reports four checks: Day 1 count is 30, Day 2 count is 30, no ISO week has more than 4 selected classes, and no selected meeting contains `DEAN Prime`. Deviations warn but never block the export.
 6. Pick a date format (ISO, long English, or short) and choose an export action: Download Markdown, Download CSV, Copy Markdown, or Copy CSV.
 
+## Deployment
+
+The site deploys to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main` and via `workflow_dispatch`.
+Deployment uses the Pages artifact flow; it does not use a `gh-pages` branch.
+Before the first deploy, set repo Settings → Pages → Build and deployment source to "GitHub Actions".
+Site URL: https://aadityabhatia.github.io/buff-card-analyzer/.
+
 ## What you get
 
 - A markdown table or a CSV file with exactly three columns: `Meeting`, `Day 1`, and `Day 2`. No extra metadata columns.
